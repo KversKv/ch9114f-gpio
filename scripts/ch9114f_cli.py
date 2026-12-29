@@ -28,6 +28,7 @@ from ch9114f import (  # noqa: E402
     DIR_INPUT,
     DIR_OUTPUT,
     InstrumentError,
+    list_all_serial_ports,
     list_ch9114f_devices,
 )
 
@@ -284,7 +285,7 @@ def _cmd_list(args: argparse.Namespace) -> dict[str, Any]:
         ]
     else:
         devices = list_ch9114f_devices()
-    return {
+    out: dict[str, Any] = {
         "ok": True,
         "command": "list",
         "mock": bool(args.mock),
@@ -292,6 +293,16 @@ def _cmd_list(args: argparse.Namespace) -> dict[str, Any]:
         "auto_port": devices[-1]["port"] if devices else None,
         "devices": devices,
     }
+    if not args.mock and not devices:
+        out["auto_detect_failed"] = True
+        out["user_port_required"] = True
+        out["available_com_ports"] = list_all_serial_ports()
+        out["hint"] = (
+            "No CH9114F device auto-detected by USB VID/PID (common in VDI serial-port passthrough "
+            "where USB descriptors are stripped). Ask the user to specify the CH9114F COM port "
+            "explicitly via --port COMx (or --ch9114f-port COMx in bes-hil-loop)."
+        )
+    return out
 
 
 def _cmd_info(args: argparse.Namespace) -> dict[str, Any]:

@@ -146,6 +146,24 @@ def _uart_label(info):
     return "UART-?"
 
 
+def list_all_serial_ports():
+    """List all visible OS COM ports (useful in VDI serial-port passthrough where USB VID/PID is stripped)."""
+    from serial.tools import list_ports
+
+    out = []
+    for info in list_ports.comports():
+        out.append(
+            {
+                "port": info.device,
+                "description": info.description or "",
+                "vid": info.vid,
+                "pid": info.pid,
+            }
+        )
+    out.sort(key=lambda item: item["port"])
+    return out
+
+
 def list_ch9114f_devices():
     from serial.tools import list_ports
 
@@ -208,7 +226,11 @@ class CH9114F(InstrumentBase):
             if not self._requested_port or str(self._requested_port).strip().lower() == "auto":
                 candidates = list(reversed(list_ch9114f_ports()))
                 if not candidates:
-                    raise InstrumentConnectionError("No CH9114F device detected")
+                    visible = [p["port"] for p in list_all_serial_ports()]
+                    raise InstrumentConnectionError(
+                        f"No CH9114F device auto-detected by USB VID/PID (common in VDI serial-port passthrough). "
+                        f"Visible COM ports: {visible}. Please ask the user to specify the CH9114F COM port explicitly via --port COMx."
+                    )
                 last_exc = None
                 for candidate in candidates:
                     try:

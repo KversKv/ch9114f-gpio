@@ -7,6 +7,8 @@ description: >-
   self-test, and BES EVB powerkey/reset key simulation with UART flashing loop.
   Triggers: CH9114F, GPIO, IO control, BES_DEBUG_TOOL, powerkey, reset, 模拟按键,
   自动复位, 自动开关机, 自动烧录, 引脚电平, 高阻, 脉冲, 短接自检.
+metadata:
+  author: KversK
 ---
 
 # CH9114F GPIO & EVB Key Control Skill
@@ -26,6 +28,7 @@ $CLI = "scripts/ch9114f_cli.py"
 
 - Pass `--mock` on any subcommand to dry-run without hardware attached.
 - Pass `--port COMx` to target a specific port (default `auto`: tries `UART-D → C → B → A`, automatically skipping busy UART ports).
+- **VDI Serial-Port Passthrough (`串口穿透`)**: When COM ports are forwarded into a VDI without USB VID/PID descriptors, `list` returns `count: 0` with `user_port_required: true` and `available_com_ports`. **Ask the user which COM port belongs to CH9114F and pass `--port COMx` explicitly** (direct open by COM name works without USB VID/PID).
 - Pin arguments accept integer, `D`-label, or `GPIO`-label interchangeably (`0`, `D0`, `GPIO0`).
 
 ## Hardware Safety Rules (Mandatory)
