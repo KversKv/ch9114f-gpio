@@ -757,7 +757,11 @@ def _build_parser() -> argparse.ArgumentParser:
         description="CH9114F GPIO & BES EVB key automation CLI (JSON stdout).",
         parents=[common],
     )
-    parser.set_defaults(port="auto", mock=False, verbose=False)
+    # Note: Do NOT call parser.set_defaults(port="auto", ...) here!
+    # In Python argparse, set_defaults() mutates Action.default on the shared
+    # `common` parent actions from argparse.SUPPRESS to "auto", causing every
+    # subparser to overwrite root-level `--port COMx` back to "auto".
+    # Defaults are applied in main() after parse_args().
 
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -847,6 +851,12 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if not hasattr(args, "port"):
+        args.port = "auto"
+    if not hasattr(args, "mock"):
+        args.mock = False
+    if not hasattr(args, "verbose"):
+        args.verbose = False
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.WARNING,
